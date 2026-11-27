@@ -51,6 +51,7 @@ public class SecurityConfig {
 					"/swagger-ui.html",
 					"/v3/api-docs/**",
 					"/openapi/**",
+					"/ws/**",
 					"/actuator/health",
 					"/api/v1/health",
 					"/api/v1/auth/register",
