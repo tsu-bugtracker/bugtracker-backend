@@ -15,6 +15,8 @@ public interface BugRepository extends JpaRepository<Bug, UUID>, JpaSpecificatio
 
 	long countByProjectIdAndStatusNot(UUID projectId, BugStatus status);
 
+	List<Bug> findAllByProjectId(UUID projectId);
+
 	List<Bug> findAllByProjectIdAndLabelsId(UUID projectId, UUID labelId);
 
 	Optional<Bug> findByIdAndProjectId(UUID id, UUID projectId);

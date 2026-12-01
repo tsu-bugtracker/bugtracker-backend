@@ -45,6 +45,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-liquibase")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3")
+	implementation("com.github.librepdf:openpdf:2.0.3")
 	implementation(platform("software.amazon.awssdk:bom:2.59.4"))
 	implementation("software.amazon.awssdk:s3")
 	implementation("io.jsonwebtoken:jjwt-api:0.12.6")
