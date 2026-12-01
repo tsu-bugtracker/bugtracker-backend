@@ -22,6 +22,7 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 
 import ru.tsu.bugtracker.analytics.dto.PeriodReportDto;
+import ru.tsu.bugtracker.analytics.dto.ReportExportFormat;
 import ru.tsu.bugtracker.bug.dto.BugSummaryDto;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
