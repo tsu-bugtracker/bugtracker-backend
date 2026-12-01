@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import ru.tsu.bugtracker.bug.dto.ClarifyBugRequest;
 import ru.tsu.bugtracker.bug.dto.CloseWithoutFixRequest;
@@ -54,6 +55,9 @@ class BugLifecycleServiceTest {
 	@Mock
 	private ReleaseRepository releaseRepository;
 
+	@Mock
+	private ApplicationEventPublisher eventPublisher;
+
 	@InjectMocks
 	private BugLifecycleService bugLifecycleService;
 
@@ -71,6 +75,7 @@ class BugLifecycleServiceTest {
 
 		actor = new User();
 		actor.setId(USER_ID);
+		bug.setAuthor(actor);
 
 		ProjectMember membership = new ProjectMember();
 		membership.setProject(project);

@@ -24,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import ru.tsu.bugtracker.bug.Bug;
 import ru.tsu.bugtracker.bug.BugRepository;
@@ -66,6 +67,9 @@ class ReleaseServiceTest {
 
 	@Mock
 	private BugSupportService bugSupportService;
+
+	@Mock
+	private ApplicationEventPublisher eventPublisher;
 
 	@InjectMocks
 	private ReleaseService releaseService;
