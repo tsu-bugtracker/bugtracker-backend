@@ -1,9 +1,12 @@
 package ru.tsu.bugtracker.bug;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +24,8 @@ import ru.tsu.bugtracker.common.exception.ConflictException;
 import ru.tsu.bugtracker.common.exception.ForbiddenException;
 import ru.tsu.bugtracker.common.exception.NotFoundException;
 import ru.tsu.bugtracker.git.GitIntegrationService;
+import ru.tsu.bugtracker.notification.NotificationDomainEvent;
+import ru.tsu.bugtracker.notification.NotificationEventType;
 import ru.tsu.bugtracker.project.ProjectAccessService;
 import ru.tsu.bugtracker.project.ProjectRole;
 import ru.tsu.bugtracker.release.Release;
@@ -53,17 +58,21 @@ public class BugLifecycleService {
 
 	private final GitIntegrationService gitIntegrationService;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public BugLifecycleService(
 			BugSupportService bugSupportService,
 			BugRepository bugRepository,
 			ProjectAccessService projectAccessService,
 			ReleaseRepository releaseRepository,
-			GitIntegrationService gitIntegrationService) {
+			GitIntegrationService gitIntegrationService,
+			ApplicationEventPublisher eventPublisher) {
 		this.bugSupportService = bugSupportService;
 		this.bugRepository = bugRepository;
 		this.projectAccessService = projectAccessService;
 		this.releaseRepository = releaseRepository;
 		this.gitIntegrationService = gitIntegrationService;
+		this.eventPublisher = eventPublisher;
 	}
 
 	/**
@@ -92,7 +101,23 @@ public class BugLifecycleService {
 				BugStatus.IN_PROGRESS.name(), BugStatus.NEEDS_INFO.name());
 		this.bugSupportService.addSystemComment(bug, actor, req.question());
 
-		return saveAndMap(bug);
+		BugDetailsDto details = saveAndMap(bug);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_STATUS_CHANGED,
+				actor.getId(),
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " status changed",
+				bug.getTitle() + " -> " + bug.getStatus().name(),
+				direct));
+
+		return details;
 	}
 
 	/**
@@ -133,7 +158,23 @@ public class BugLifecycleService {
 				BugStatus.NEEDS_INFO.name(), BugStatus.IN_PROGRESS.name());
 		this.bugSupportService.addSystemComment(bug, actor, req.comment());
 
-		return saveAndMap(bug);
+		BugDetailsDto details = saveAndMap(bug);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_STATUS_CHANGED,
+				actor.getId(),
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " status changed",
+				bug.getTitle() + " -> " + bug.getStatus().name(),
+				direct));
+
+		return details;
 	}
 
 	/**
@@ -174,7 +215,23 @@ public class BugLifecycleService {
 				oldStatus.name(), BugStatus.IN_REVIEW.name());
 		this.bugSupportService.addSystemComment(bug, actor, req != null ? req.comment() : null);
 
-		return saveAndMap(bug);
+		BugDetailsDto details = saveAndMap(bug);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_STATUS_CHANGED,
+				actor.getId(),
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " status changed",
+				bug.getTitle() + " -> " + bug.getStatus().name(),
+				direct));
+
+		return details;
 	}
 
 	/**
@@ -236,7 +293,23 @@ public class BugLifecycleService {
 
 		this.bugSupportService.addSystemComment(bug, actor, req.comment());
 
-		return saveAndMap(bug);
+		BugDetailsDto details = saveAndMap(bug);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_STATUS_CHANGED,
+				actor.getId(),
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " status changed",
+				bug.getTitle() + " -> " + bug.getStatus().name(),
+				direct));
+
+		return details;
 	}
 
 	/**
@@ -276,7 +349,23 @@ public class BugLifecycleService {
 				nameOrNull(oldResolution), nameOrNull(req.resolution()));
 		this.bugSupportService.addSystemComment(bug, actor, req.comment());
 
-		return saveAndMap(bug);
+		BugDetailsDto details = saveAndMap(bug);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_STATUS_CHANGED,
+				actor.getId(),
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " status changed",
+				bug.getTitle() + " -> " + bug.getStatus().name(),
+				direct));
+
+		return details;
 	}
 
 	/**
@@ -319,7 +408,23 @@ public class BugLifecycleService {
 				nameOrNull(oldResolution), null);
 		this.bugSupportService.addSystemComment(bug, actor, req.comment());
 
-		return saveAndMap(bug);
+		BugDetailsDto details = saveAndMap(bug);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_STATUS_CHANGED,
+				actor.getId(),
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " status changed",
+				bug.getTitle() + " -> " + bug.getStatus().name(),
+				direct));
+
+		return details;
 	}
 
 	private BugDetailsDto saveAndMap(Bug bug) {

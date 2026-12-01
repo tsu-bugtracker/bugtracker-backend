@@ -7,9 +7,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -30,6 +32,8 @@ import ru.tsu.bugtracker.common.dto.PagedResponse;
 import ru.tsu.bugtracker.common.exception.BadRequestException;
 import ru.tsu.bugtracker.common.exception.ConflictException;
 import ru.tsu.bugtracker.common.exception.NotFoundException;
+import ru.tsu.bugtracker.notification.NotificationDomainEvent;
+import ru.tsu.bugtracker.notification.NotificationEventType;
 import ru.tsu.bugtracker.planning.dto.AssignBugRequest;
 import ru.tsu.bugtracker.planning.dto.FixPlanRequest;
 import ru.tsu.bugtracker.project.ProjectAccessService;
@@ -89,19 +93,23 @@ public class PlanningService {
 
 	private final ReleaseRepository releaseRepository;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public PlanningService(
 			FixPlanRepository fixPlanRepository,
 			BugRepository bugRepository,
 			BugSupportService bugSupportService,
 			ProjectAccessService projectAccessService,
 			ProjectMemberRepository projectMemberRepository,
-			ReleaseRepository releaseRepository) {
+			ReleaseRepository releaseRepository,
+			ApplicationEventPublisher eventPublisher) {
 		this.fixPlanRepository = fixPlanRepository;
 		this.bugRepository = bugRepository;
 		this.bugSupportService = bugSupportService;
 		this.projectAccessService = projectAccessService;
 		this.projectMemberRepository = projectMemberRepository;
 		this.releaseRepository = releaseRepository;
+		this.eventPublisher = eventPublisher;
 	}
 
 	/**
@@ -187,6 +195,14 @@ public class PlanningService {
 			this.bugSupportService.recordHistory(bug, actor, "assignee",
 					previousAssigneeId == null ? null : previousAssigneeId.toString(),
 					assignee.getId().toString());
+			this.eventPublisher.publishEvent(new NotificationDomainEvent(
+					NotificationEventType.BUG_ASSIGNED,
+					userId,
+					projectId,
+					bug.getId(),
+					"Bug " + bug.getBugKey() + " assigned",
+					bug.getTitle(),
+					Set.of(assignee.getId())));
 		}
 
 		if (bug.getStatus() == BugStatus.NEW || bug.getStatus() == BugStatus.REOPENED) {
@@ -232,6 +248,14 @@ public class PlanningService {
 				assignee.getId().toString());
 
 		this.bugRepository.save(bug);
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_ASSIGNED,
+				userId,
+				projectId,
+				bug.getId(),
+				"Bug " + bug.getBugKey() + " assigned",
+				bug.getTitle(),
+				Set.of(assignee.getId())));
 		return this.bugSupportService.toDetailsDto(bug);
 	}
 

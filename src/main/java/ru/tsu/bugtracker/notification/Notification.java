@@ -39,7 +39,7 @@ public class Notification {
 	@Column(name = "event_type", nullable = false, length = 64)
 	private String eventType;
 
-	@Column(nullable = false, length = 255)
+	@Column(nullable = false)
 	private String title;
 
 	@Column(nullable = false, columnDefinition = "text")

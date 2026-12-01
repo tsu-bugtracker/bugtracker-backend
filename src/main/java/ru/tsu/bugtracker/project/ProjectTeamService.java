@@ -4,8 +4,10 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,8 @@ import ru.tsu.bugtracker.common.exception.NotFoundException;
 import ru.tsu.bugtracker.common.exception.UnprocessableEntityException;
 import ru.tsu.bugtracker.common.util.TokenHashUtil;
 import ru.tsu.bugtracker.mail.MailService;
+import ru.tsu.bugtracker.notification.NotificationDomainEvent;
+import ru.tsu.bugtracker.notification.NotificationEventType;
 import ru.tsu.bugtracker.project.dto.AddMemberResultDto;
 import ru.tsu.bugtracker.project.dto.AddProjectMemberRequest;
 import ru.tsu.bugtracker.project.dto.InvitationDetailsDto;
@@ -47,16 +51,20 @@ public class ProjectTeamService {
 
 	private final MailService mailService;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public ProjectTeamService(ProjectAccessService projectAccessService,
 			ProjectMemberRepository projectMemberRepository,
 			ProjectInvitationRepository projectInvitationRepository,
 			UserRepository userRepository,
-			MailService mailService) {
+			MailService mailService,
+			ApplicationEventPublisher eventPublisher) {
 		this.projectAccessService = projectAccessService;
 		this.projectMemberRepository = projectMemberRepository;
 		this.projectInvitationRepository = projectInvitationRepository;
 		this.userRepository = userRepository;
 		this.mailService = mailService;
+		this.eventPublisher = eventPublisher;
 	}
 
 	public ProjectTeamResponseDto listTeam(UUID projectId, UUID userId) {
@@ -112,6 +120,15 @@ public class ProjectTeamService {
 			member.setStatus(MemberStatus.ACTIVE);
 			member.setJoinedAt(OffsetDateTime.now());
 			ProjectMember saved = this.projectMemberRepository.save(member);
+
+			this.eventPublisher.publishEvent(new NotificationDomainEvent(
+					NotificationEventType.PROJECT_INVITED,
+					userId,
+					projectId,
+					null,
+					"Added to project \"" + project.getName() + "\"",
+					"You were added to project " + project.getName() + " with role " + req.role().name(),
+					Set.of(user.getId())));
 
 			this.projectAccessService.recalculateBugTrackingEnabled(project);
 
