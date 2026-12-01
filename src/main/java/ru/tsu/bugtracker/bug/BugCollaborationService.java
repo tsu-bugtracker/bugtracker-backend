@@ -3,9 +3,12 @@ package ru.tsu.bugtracker.bug;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,10 +26,13 @@ import ru.tsu.bugtracker.common.exception.BadRequestException;
 import ru.tsu.bugtracker.common.exception.ConflictException;
 import ru.tsu.bugtracker.common.exception.ForbiddenException;
 import ru.tsu.bugtracker.common.exception.NotFoundException;
+import ru.tsu.bugtracker.notification.NotificationDomainEvent;
+import ru.tsu.bugtracker.notification.NotificationEventType;
 import ru.tsu.bugtracker.project.ProjectAccessService;
 import ru.tsu.bugtracker.project.ProjectMember;
 import ru.tsu.bugtracker.project.ProjectRole;
 import ru.tsu.bugtracker.storage.S3StorageService;
+import ru.tsu.bugtracker.user.User;
 
 /**
  * Collaboration features of a bug: comments, attachments and links between bugs.
@@ -73,19 +79,23 @@ public class BugCollaborationService {
 
 	private final S3StorageService s3StorageService;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public BugCollaborationService(
 			BugSupportService bugSupportService,
 			CommentRepository commentRepository,
 			AttachmentRepository attachmentRepository,
 			BugLinkRepository bugLinkRepository,
 			ProjectAccessService projectAccessService,
-			S3StorageService s3StorageService) {
+			S3StorageService s3StorageService,
+			ApplicationEventPublisher eventPublisher) {
 		this.bugSupportService = bugSupportService;
 		this.commentRepository = commentRepository;
 		this.attachmentRepository = attachmentRepository;
 		this.bugLinkRepository = bugLinkRepository;
 		this.projectAccessService = projectAccessService;
 		this.s3StorageService = s3StorageService;
+		this.eventPublisher = eventPublisher;
 	}
 
 	/**
@@ -121,9 +131,26 @@ public class BugCollaborationService {
 
 		Comment comment = new Comment();
 		comment.setBug(bug);
-		comment.setAuthor(this.bugSupportService.requireUser(userId));
+		User author = this.bugSupportService.requireUser(userId);
+		comment.setAuthor(author);
 		comment.setBody(req.text().trim());
-		return toCommentDto(this.commentRepository.save(comment));
+		Comment saved = this.commentRepository.save(comment);
+
+		Set<UUID> direct = new LinkedHashSet<>();
+		direct.add(bug.getAuthor().getId());
+		if (bug.getAssignee() != null) {
+			direct.add(bug.getAssignee().getId());
+		}
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_COMMENTED,
+				author.getId(),
+				projectId,
+				bug.getId(),
+				"New comment on " + bug.getBugKey(),
+				saved.getBody(),
+				direct));
+
+		return toCommentDto(saved);
 	}
 
 	/**

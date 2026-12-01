@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,8 @@ import ru.tsu.bugtracker.common.dto.PagedResponse;
 import ru.tsu.bugtracker.common.exception.BadRequestException;
 import ru.tsu.bugtracker.common.exception.ConflictException;
 import ru.tsu.bugtracker.common.exception.NotFoundException;
+import ru.tsu.bugtracker.notification.NotificationDomainEvent;
+import ru.tsu.bugtracker.notification.NotificationEventType;
 import ru.tsu.bugtracker.planning.FixPlanRepository;
 import ru.tsu.bugtracker.project.Project;
 import ru.tsu.bugtracker.project.ProjectAccessService;
@@ -68,17 +71,21 @@ public class ReleaseService {
 
 	private final BugSupportService bugSupportService;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public ReleaseService(
 			ReleaseRepository releaseRepository,
 			BugRepository bugRepository,
 			FixPlanRepository fixPlanRepository,
 			ProjectAccessService projectAccessService,
-			BugSupportService bugSupportService) {
+			BugSupportService bugSupportService,
+			ApplicationEventPublisher eventPublisher) {
 		this.releaseRepository = releaseRepository;
 		this.bugRepository = bugRepository;
 		this.fixPlanRepository = fixPlanRepository;
 		this.projectAccessService = projectAccessService;
 		this.bugSupportService = bugSupportService;
+		this.eventPublisher = eventPublisher;
 	}
 
 	/**
@@ -301,6 +308,18 @@ public class ReleaseService {
 		}
 
 		Release saved = this.releaseRepository.save(release);
+
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.RELEASE_PUBLISHED,
+				userId,
+				projectId,
+				null,
+				"Release " + saved.getVersion() + " published",
+				saved.getReleaseNotes() != null
+						? saved.getReleaseNotes()
+						: "Release " + saved.getVersion() + " has been published",
+				Set.of()));
+
 		return toDetailsDto(saved);
 	}
 

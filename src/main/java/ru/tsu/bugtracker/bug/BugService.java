@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 import jakarta.persistence.criteria.Predicate;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,6 +31,8 @@ import ru.tsu.bugtracker.bug.dto.UpdateBugRequest;
 import ru.tsu.bugtracker.common.dto.PagedResponse;
 import ru.tsu.bugtracker.common.exception.ConflictException;
 import ru.tsu.bugtracker.common.exception.NotFoundException;
+import ru.tsu.bugtracker.notification.NotificationDomainEvent;
+import ru.tsu.bugtracker.notification.NotificationEventType;
 import ru.tsu.bugtracker.project.Label;
 import ru.tsu.bugtracker.project.LabelRepository;
 import ru.tsu.bugtracker.project.Project;
@@ -65,19 +68,23 @@ public class BugService {
 
 	private final LabelRepository labelRepository;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public BugService(
 			BugSupportService bugSupportService,
 			BugRepository bugRepository,
 			BugHistoryRepository bugHistoryRepository,
 			ProjectAccessService projectAccessService,
 			SoftwareComponentRepository softwareComponentRepository,
-			LabelRepository labelRepository) {
+			LabelRepository labelRepository,
+			ApplicationEventPublisher eventPublisher) {
 		this.bugSupportService = bugSupportService;
 		this.bugRepository = bugRepository;
 		this.bugHistoryRepository = bugHistoryRepository;
 		this.projectAccessService = projectAccessService;
 		this.softwareComponentRepository = softwareComponentRepository;
 		this.labelRepository = labelRepository;
+		this.eventPublisher = eventPublisher;
 	}
 
 	/**
@@ -121,6 +128,14 @@ public class BugService {
 
 		Bug saved = this.bugRepository.save(bug);
 		this.bugSupportService.recordHistory(saved, author, "status", null, BugStatus.NEW.name());
+		this.eventPublisher.publishEvent(new NotificationDomainEvent(
+				NotificationEventType.BUG_CREATED,
+				author.getId(),
+				projectId,
+				saved.getId(),
+				"New bug " + saved.getBugKey(),
+				saved.getTitle(),
+				Set.of()));
 		return this.bugSupportService.toDetailsDto(saved);
 	}
 
@@ -271,21 +286,21 @@ public class BugService {
 			if (search != null && !search.isBlank()) {
 				String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
 				predicates.add(cb.or(
-						cb.like(cb.lower(root.<String>get("title")), pattern),
-						cb.like(cb.lower(root.<String>get("bugKey")), pattern)));
+						cb.like(cb.lower(root.get("title")), pattern),
+						cb.like(cb.lower(root.get("bugKey")), pattern)));
 			}
 			if (overdue != null) {
 				Instant now = Instant.now();
 				if (overdue) {
 					predicates.add(cb.and(
 							cb.isNotNull(root.get("deadline")),
-							cb.lessThan(root.<Instant>get("deadline"), now),
+							cb.lessThan(root.get("deadline"), now),
 							cb.notEqual(root.get("status"), BugStatus.CLOSED)));
 				}
 				else {
 					predicates.add(cb.or(
 							cb.isNull(root.get("deadline")),
-							cb.greaterThanOrEqualTo(root.<Instant>get("deadline"), now),
+							cb.greaterThanOrEqualTo(root.get("deadline"), now),
 							cb.equal(root.get("status"), BugStatus.CLOSED)));
 				}
 			}
