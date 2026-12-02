@@ -130,10 +130,9 @@ public class GitProviderClient {
                     ? fetchGitHubCommits(repositoryApiUrl, accessToken, branch, since)
                     : fetchGitLabCommits(repositoryApiUrl, accessToken, branch, since);
 
-            String projectApiUrl = projectApiUrl(provider, repositoryUrl);
             List<GitCommitPayload> mergeRequests = provider == GitProvider.GITHUB
-                    ? fetchGitHubPullRequests(projectApiUrl, accessToken, branch)
-                    : fetchGitLabMergeRequests(projectApiUrl, accessToken, branch);
+                    ? fetchGitHubPullRequests(repositoryApiUrl, accessToken, branch)
+                    : fetchGitLabMergeRequests(projectApiUrl(provider, repositoryUrl), accessToken, branch);
 
             List<GitCommitPayload> result = new ArrayList<>(commits.size() + mergeRequests.size());
             result.addAll(commits);
