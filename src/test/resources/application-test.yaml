@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/bugtracker}
+    username: ${TEST_DB_USER:bugtracker}
+    password: ${TEST_DB_PASSWORD:bugtracker}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  docker:
+    compose:
+      enabled: false
+
+app:
+  swagger:
+    auto-open: false
+  s3:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket: bugtracker-attachments-test
+    auto-create-bucket: false
+  git:
+    mode: mock
