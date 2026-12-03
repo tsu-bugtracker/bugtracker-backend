@@ -104,7 +104,8 @@ public class BugService {
 
 		long sequence = project.getBugSequence() + 1;
 		project.setBugSequence(sequence);
-		String bugKey = "BUG-" + sequence;
+		String projectPrefix = project.getId().toString().substring(0, 6).toUpperCase(Locale.ROOT);
+		String bugKey = "BUG-" + projectPrefix + "-" + sequence;
 
 		SoftwareComponent component = resolveComponent(projectId, req.componentId());
 		Set<Label> labels = resolveLabels(project, req.labelIds(), req.newLabels());
