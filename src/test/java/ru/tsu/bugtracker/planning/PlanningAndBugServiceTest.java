@@ -138,11 +138,15 @@ class PlanningAndBugServiceTest {
 		when(bugSupportService.requireUser(USER_ID)).thenReturn(user);
 		stubPlanningAccess(ProjectRole.DEVELOPER);
 
-		Bug newBug = bug(BugStatus.PLANNED, null);
-		when(bugSupportService.requireBug(BUG_ID)).thenReturn(newBug);
-		planningService.takeBugInWork(BUG_ID, USER_ID);
-		assertEquals(BugStatus.IN_PROGRESS, newBug.getStatus());
-		assertEquals(USER_ID, newBug.getAssignee().getId());
+		List<BugStatus> allowedStatuses = List.of(
+				BugStatus.NEW, BugStatus.PLANNED, BugStatus.REOPENED, BugStatus.RETURNED);
+		for (BugStatus status : allowedStatuses) {
+			Bug bug = bug(status, null);
+			when(bugSupportService.requireBug(BUG_ID)).thenReturn(bug);
+			planningService.takeBugInWork(BUG_ID, USER_ID);
+			assertEquals(BugStatus.IN_PROGRESS, bug.getStatus());
+			assertEquals(USER_ID, bug.getAssignee().getId());
+		}
 
 		User otherUser = user(UUID.randomUUID());
 		Bug assignedBug = bug(BugStatus.PLANNED, otherUser);
@@ -150,10 +154,14 @@ class PlanningAndBugServiceTest {
 		assertThrows(ConflictException.class,
 				() -> planningService.takeBugInWork(BUG_ID, USER_ID));
 
-		Bug closedBug = bug(BugStatus.CLOSED, null);
-		when(bugSupportService.requireBug(BUG_ID)).thenReturn(closedBug);
-		assertThrows(ConflictException.class,
-				() -> planningService.takeBugInWork(BUG_ID, USER_ID));
+		List<BugStatus> forbiddenStatuses = List.of(BugStatus.CLOSED, BugStatus.IN_PROGRESS);
+		for (BugStatus status : forbiddenStatuses) {
+			Bug forbiddenBug = bug(status, null);
+			when(bugSupportService.requireBug(BUG_ID)).thenReturn(forbiddenBug);
+			assertThrows(ConflictException.class,
+					() -> planningService.takeBugInWork(BUG_ID, USER_ID));
+			assertEquals(status, forbiddenBug.getStatus());
+		}
 	}
 
 	private void stubPlanningAccess(ProjectRole role) {
