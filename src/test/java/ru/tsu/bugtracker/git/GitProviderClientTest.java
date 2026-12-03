@@ -32,15 +32,13 @@ class GitProviderClientTest {
 
 	private static final Instant MERGE_REQUEST_CREATED_AT = Instant.parse("2026-11-21T08:00:00Z");
 
-	private RestClient.Builder builder;
-
 	private MockRestServiceServer server;
 
 	private GitProviderClient client;
 
 	@BeforeEach
 	void setUp() {
-		builder = RestClient.builder();
+		RestClient.Builder builder = RestClient.builder();
 		server = MockRestServiceServer.bindTo(builder).build();
 
 		GitProperties props = new GitProperties();
@@ -119,11 +117,11 @@ class GitProviderClientTest {
 			.andRespond(withSuccess(pullRequestsJson, MediaType.APPLICATION_JSON));
 
 		List<GitCommitPayload> payloads = client.fetchCommitsAndMergeRequests(
-				integration(GitProvider.GITHUB, GITHUB_REPOSITORY_URL), "main", null);
+				githubIntegration(), "main", null);
 
 		assertEquals(2, payloads.size());
 
-		GitCommitPayload commit = payloads.get(0);
+		GitCommitPayload commit = payloads.getFirst();
 		assertEquals(GitCommitType.COMMIT, commit.type());
 		assertEquals("abc123", commit.commitHash());
 		assertNull(commit.mergeRequestUrl());
@@ -168,7 +166,7 @@ class GitProviderClientTest {
 			.andRespond(withStatus(HttpStatus.NOT_FOUND));
 
 		GitCommitPayload payload = client.verifyCommitOrMergeRequest(
-				integration(GitProvider.GITHUB, GITHUB_REPOSITORY_URL), "abc123", null);
+				githubIntegration(), "abc123", null);
 
 		assertEquals(GitCommitType.COMMIT, payload.type());
 		assertEquals("abc123", payload.commitHash());
@@ -180,17 +178,17 @@ class GitProviderClientTest {
 		assertThrows(
 				UnprocessableEntityException.class,
 				() -> client.verifyCommitOrMergeRequest(
-						integration(GitProvider.GITHUB, GITHUB_REPOSITORY_URL),
+						githubIntegration(),
 						null,
 						"https://github.com/tsu/bugtracker/pull/999"));
 
 		server.verify();
 	}
 
-	private GitIntegration integration(GitProvider provider, String repositoryUrl) {
+	private GitIntegration githubIntegration() {
 		GitIntegration integration = new GitIntegration();
-		integration.setRepositoryUrl(repositoryUrl);
-		integration.setProvider(provider);
+		integration.setRepositoryUrl(GITHUB_REPOSITORY_URL);
+		integration.setProvider(GitProvider.GITHUB);
 		return integration;
 	}
 

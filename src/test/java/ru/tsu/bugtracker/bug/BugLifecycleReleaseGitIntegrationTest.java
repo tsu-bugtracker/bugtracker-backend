@@ -144,7 +144,7 @@ class BugLifecycleReleaseGitIntegrationTest extends BaseIntegrationTest {
 				.header("Authorization", bearer(devToken))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(toJson(Map.of("commits", List.of(Map.of("commitHash", "missing-sha"))))))
-			.andExpect(status().isUnprocessableEntity());
+			.andExpect(status().isUnprocessableContent());
 
 		this.mockMvc
 			.perform(get("/api/v1/bugs/{bugId}", bugId)

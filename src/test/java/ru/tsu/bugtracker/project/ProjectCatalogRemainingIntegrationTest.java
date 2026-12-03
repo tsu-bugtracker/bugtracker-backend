@@ -43,7 +43,7 @@ class ProjectCatalogRemainingIntegrationTest extends BaseIntegrationTest {
 				.content(toJson(Map.of("name", "ProjRem " + UUID.randomUUID()))))
 			.andExpect(status().is2xxSuccessful())
 			.andReturn();
-		UUID projectId = readId(createResult, "id");
+		UUID projectId = readId(createResult);
 
 		this.mockMvc
 			.perform(get("/api/v1/projects").header("Authorization", bearer(leadToken)))
@@ -143,7 +143,7 @@ class ProjectCatalogRemainingIntegrationTest extends BaseIntegrationTest {
 				.content(toJson(Map.of("name", "ProjRem " + UUID.randomUUID()))))
 			.andExpect(status().is2xxSuccessful())
 			.andReturn();
-		UUID projectId = readId(createResult, "id");
+		UUID projectId = readId(createResult);
 
 		MvcResult componentResult = this.mockMvc
 			.perform(post("/api/v1/projects/{projectId}/components", projectId)
@@ -152,7 +152,7 @@ class ProjectCatalogRemainingIntegrationTest extends BaseIntegrationTest {
 				.content(toJson(Map.of("name", "Comp1"))))
 			.andExpect(status().is2xxSuccessful())
 			.andReturn();
-		UUID componentId = readId(componentResult, "id");
+		UUID componentId = readId(componentResult);
 
 		this.mockMvc
 			.perform(get("/api/v1/projects/{projectId}/components", projectId)
@@ -178,7 +178,7 @@ class ProjectCatalogRemainingIntegrationTest extends BaseIntegrationTest {
 				.content(toJson(Map.of("name", "lbl1", "color", "#112233"))))
 			.andExpect(status().is2xxSuccessful())
 			.andReturn();
-		UUID labelId = readId(labelResult, "id");
+		UUID labelId = readId(labelResult);
 
 		this.mockMvc
 			.perform(get("/api/v1/projects/{projectId}/labels", projectId)
@@ -198,8 +198,8 @@ class ProjectCatalogRemainingIntegrationTest extends BaseIntegrationTest {
 			.andExpect(status().is2xxSuccessful());
 	}
 
-	private UUID readId(MvcResult result, String field) throws Exception {
-		String value = this.objectMapper.readTree(result.getResponse().getContentAsString()).path(field).asString();
+	private UUID readId(MvcResult result) throws Exception {
+		String value = this.objectMapper.readTree(result.getResponse().getContentAsString()).path("id").asString();
 		return UUID.fromString(value);
 	}
 

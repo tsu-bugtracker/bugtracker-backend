@@ -66,9 +66,11 @@ class ReleaseServiceTest {
 	private ProjectAccessService projectAccessService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private BugSupportService bugSupportService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ApplicationEventPublisher eventPublisher;
 
 	@InjectMocks

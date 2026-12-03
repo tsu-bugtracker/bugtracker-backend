@@ -96,6 +96,7 @@ class NotificationServiceTest {
 	private MailService mailService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ObjectMapper objectMapper;
 
 	@InjectMocks
