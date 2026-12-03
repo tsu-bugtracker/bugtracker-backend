@@ -63,7 +63,7 @@ public class PlanningService {
 			"Assignee must be an active developer in the project";
 
 	private static final String INVALID_STATUS_FOR_TAKE =
-			"Bug can only be taken in work from PLANNED or RETURNED status";
+			"Bug can only be taken in work from NEW, PLANNED, REOPENED or RETURNED status";
 
 	private static final String ALREADY_ASSIGNED =
 			"Bug is already assigned to another developer";
@@ -260,7 +260,8 @@ public class PlanningService {
 	}
 
 	/**
-	 * Takes a planned or returned bug in work by the current developer.
+	 * Takes a new, planned, reopened or returned bug in work by the current developer and moves
+	 * it to the {@link BugStatus#IN_PROGRESS} status.
 	 *
 	 * @param bugId  bug identifier
 	 * @param userId developer taking the bug
@@ -272,7 +273,10 @@ public class PlanningService {
 		this.projectAccessService.requireActiveProject(projectId);
 		this.projectAccessService.requireRole(projectId, userId, ProjectRole.DEVELOPER);
 
-		if (bug.getStatus() != BugStatus.PLANNED && bug.getStatus() != BugStatus.RETURNED) {
+		if (bug.getStatus() != BugStatus.NEW
+				&& bug.getStatus() != BugStatus.PLANNED
+				&& bug.getStatus() != BugStatus.REOPENED
+				&& bug.getStatus() != BugStatus.RETURNED) {
 			throw new ConflictException(INVALID_STATUS_FOR_TAKE);
 		}
 
