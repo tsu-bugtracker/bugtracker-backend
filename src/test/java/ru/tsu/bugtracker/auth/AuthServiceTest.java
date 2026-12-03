@@ -33,30 +33,36 @@ import static org.mockito.Mockito.when;
 class AuthServiceTest {
 
 	@Mock
+	@SuppressWarnings("unused")
 	private AuthTokenService authTokenService;
 
 	@Mock
 	private UserRepository userRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private NotificationSettingsRepository notificationSettingsRepository;
 
 	@Mock
 	private EmailVerificationTokenRepository emailVerificationTokenRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ProjectMemberRepository projectMemberRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ProjectInvitationRepository projectInvitationRepository;
 
 	@Mock
 	private PasswordEncoder passwordEncoder;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private MailService mailService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private AuditService auditService;
 
 	@InjectMocks

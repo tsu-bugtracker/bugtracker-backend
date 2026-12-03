@@ -53,9 +53,11 @@ class BugLifecycleServiceTest {
 	private ProjectAccessService projectAccessService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ReleaseRepository releaseRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ApplicationEventPublisher eventPublisher;
 
 	@InjectMocks

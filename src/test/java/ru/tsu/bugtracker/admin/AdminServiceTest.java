@@ -33,21 +33,27 @@ class AdminServiceTest {
 	private UserRepository userRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ProjectMemberRepository projectMemberRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ProjectInvitationRepository projectInvitationRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private RefreshTokenRepository refreshTokenRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private PasswordResetTokenRepository passwordResetTokenRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private AuditService auditService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private MailService mailService;
 
 	@InjectMocks

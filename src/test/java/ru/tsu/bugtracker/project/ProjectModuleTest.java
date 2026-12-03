@@ -35,18 +35,22 @@ class ProjectModuleTest {
 	private ProjectMemberRepository projectMemberRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private ProjectInvitationRepository projectInvitationRepository;
 
 	@Mock
 	private UserRepository userRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private BugRepository bugRepository;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private AuditService auditService;
 
 	@Mock
+	@SuppressWarnings("unused")
 	private MailService mailService;
 
 	@Mock

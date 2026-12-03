@@ -56,6 +56,7 @@ dependencies {
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("org.springframework.security:spring-security-test")
+	testRuntimeOnly("org.springframework.boot:spring-boot-docker-compose")
 
 	liquibaseRuntime(sourceSets.main.get().output)
 	liquibaseRuntime("org.springframework.boot:spring-boot-starter-data-jpa")
