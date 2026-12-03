@@ -11,7 +11,11 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
   docker:
     compose:
-      enabled: false
+      enabled: true
+      file: compose.yaml
+      lifecycle-management: start-only
+      skip:
+        in-tests: false
 
 app:
   swagger:
