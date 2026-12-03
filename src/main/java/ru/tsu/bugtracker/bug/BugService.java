@@ -200,8 +200,7 @@ public class BugService {
 	public BugDetailsDto updateBug(UUID bugId, UUID userId, UpdateBugRequest req) {
 		Bug bug = this.bugSupportService.requireBug(bugId);
 		Project project = this.projectAccessService.requireActiveProject(bug.getProject().getId());
-		this.projectAccessService.requireRole(
-				project.getId(), userId, ProjectRole.TESTER, ProjectRole.DEVELOPER, ProjectRole.TEAM_LEAD);
+		this.projectAccessService.requireRole(project.getId(), userId, ProjectRole.TESTER);
 		User actor = this.bugSupportService.requireUser(userId);
 
 		updateText(bug, actor, "title", bug.getTitle(), req.title(), bug::setTitle);

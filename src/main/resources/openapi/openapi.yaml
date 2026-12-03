@@ -1488,7 +1488,7 @@ paths:
         - Bugs
       operationId: updateBug
       summary: Обновление бага
-      description: "Изменяет поля бага. Доступно TESTER и TEAM_LEAD; для проекта в ARCHIVED возвращает 409."
+      description: "Изменяет поля бага. Доступно TESTER; для проекта в ARCHIVED возвращает 409."
       parameters:
         - $ref: "#/components/parameters/BugIdPath"
       requestBody:
